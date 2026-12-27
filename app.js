@@ -181,7 +181,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.1</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.2</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -367,6 +367,12 @@ function fmt(sec){
   const m = Math.floor(sec/60), s = Math.floor(sec%60);
   return m + ":" + String(s).padStart(2,"0");
 }
+function setYTWrap(){
+  const wrap = $("#ytWrap");
+  if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; return; }
+  wrap.className = state.playerOpen ? "yt-in-player" : "yt-mini";
+  if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(wrap.clientWidth, wrap.clientHeight); }catch(e){} });
+}
 function playSong(song, queue){
   if(!song) return;
   state.current = song;
@@ -381,17 +387,20 @@ function playSong(song, queue){
   stopAudio();
   if(song.type === "storage" || song.type === "mp3"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    setYTWrap();
     audioEl.src = song.type === "storage" ? URL.createObjectURL(song.blob) : song.url;
     audioEl.play().catch(()=>toast("Tap play to start this song."));
     state.playing = true;
   } else if(song.type === "spotify"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    setYTWrap();
     state.playing = false;
     openPlayer();
     toast("Press play in the Spotify player.");
   } else {
     const vid = song.yt;
-    if(ytReady && ytPlayer.loadVideoById) ytPlayer.loadVideoById(vid);
+    setYTWrap();
+    if(ytReady && ytPlayer.loadVideoById){ ytPlayer.loadVideoById(vid); if(ytPlayer.playVideo) ytPlayer.playVideo(); }
     else { ytPendingId = vid; loadYouTubeAPI(); }
     state.playing = true;
   }
@@ -406,6 +415,7 @@ function togglePlay(){
     else { audioEl.pause(); state.playing = false; }
   } else if(song.type === "spotify"){
     openPlayer(); return;
+  } else if(!ytReady){ ytPendingId = song.yt; loadYouTubeAPI(); state.playing = true; setYTWrap();
   } else if(ytReady && ytPlayer.getPlayerState){
     const st = ytPlayer.getPlayerState();
     if(st === YT.PlayerState.PLAYING){ ytPlayer.pauseVideo(); state.playing = false; }
@@ -466,7 +476,7 @@ function renderMini(){
 function openPlayer(){ state.playerOpen = true; $("#playerScreen").hidden = false; renderPlayer(); renderMini(); startProgress(); }
 function closePlayer(){
   state.playerOpen = false; $("#playerScreen").hidden = true;
-  const wrap = $("#ytWrap"); wrap.className = "yt-mini"; document.body.appendChild(wrap);
+  setYTWrap();
   renderMini();
 }
 function renderPlayer(){
@@ -517,14 +527,7 @@ function renderPlayer(){
     if(song.type === "storage" || song.type === "mp3") audioEl.currentTime = v;
     else if(ytReady && ytPlayer.seekTo) ytPlayer.seekTo(v, true);
   });
-  const wrap = $("#ytWrap");
-  if(song.yt){
-    wrap.className = "yt-in-player";
-    $("#playerCover").appendChild(wrap);
-  } else {
-    wrap.className = "yt-mini";
-    document.body.appendChild(wrap);
-  }
+  setYTWrap();
 }
 
 /* ---------- Actions ---------- */
