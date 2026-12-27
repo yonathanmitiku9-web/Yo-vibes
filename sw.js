@@ -1,6 +1,6 @@
 /* Yo Vibes service worker — caches the app shell for offline reopen. */
-const CACHE = "yo-vibes-v18";
-const SHELL = ["./", "index.html", "styles.css?v=2.6", "app.js?v=2.6", "manifest.webmanifest", "logo.svg", "logo.svg?v=2"];
+const CACHE = "yo-vibes-v19";
+const SHELL = ["./", "index.html", "styles.css?v=2.7", "app.js?v=2.7", "manifest.webmanifest", "logo.svg", "logo.svg?v=2"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

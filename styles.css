@@ -44,14 +44,6 @@ input{font:inherit}
 .hero-eq i:nth-child(7){height:45%;animation-delay:.9s}
 @keyframes eqBounce{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
 .hero h1,.hero p,.hero .brand,.hero .pill,.hero .version-pill{position:relative;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-/* Ethiopian tibeb woven pattern */
-.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:14px;z-index:1;
-  background:
-   repeating-linear-gradient(45deg,#f2c230 0 8px,#0a7a3d 8px 16px,#c8102e 16px 24px,#04140a 24px 32px);
-  opacity:.95}
-.hero::before{top:0}
-.hero::after{bottom:0}
-.hero{box-shadow:inset 0 0 0 1px rgba(242,194,48,.35),0 18px 40px rgba(0,0,0,.45)}
 .hero .brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime2);margin:0 0 8px}
 .brand-logo{width:38px;height:38px;border-radius:10px}
 .hero h1{margin:0;font-size:38px;line-height:1.05;font-weight:800}
