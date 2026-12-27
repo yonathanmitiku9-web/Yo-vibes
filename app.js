@@ -189,7 +189,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v2.1</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v2.2</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -730,9 +730,56 @@ function onAddSong(ev){
   renderAll(); playSong(song, allSongs()); openPlayer();
   if(song.type === "mp3") downloadMp3Offline(song);
 }
+async function unzipAudio(file){
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  const out = [];
+  let eocd = -1;
+  for(let i = buf.length - 22; i >= 0; i--){
+    if(view.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) return out;
+  let cd = view.getUint32(eocd + 16, true);
+  while(cd + 46 < buf.length && view.getUint32(cd, true) === 0x02014b50){
+    const method = view.getUint16(cd + 10, true);
+    const compSize = view.getUint32(cd + 20, true);
+    const nameLen = view.getUint16(cd + 28, true);
+    const extraLen = view.getUint16(cd + 30, true);
+    const commentLen = view.getUint16(cd + 32, true);
+    const localOff = view.getUint32(cd + 42, true);
+    const name = new TextDecoder().decode(buf.slice(cd + 46, cd + 46 + nameLen));
+    if(/\.(mp3|m4a|aac|ogg|wav|mp4)$/i.test(name) && view.getUint32(localOff, true) === 0x04034b50){
+      const lNameLen = view.getUint16(localOff + 26, true);
+      const lExtraLen = view.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const data = buf.slice(dataStart, dataStart + compSize);
+      try{
+        let blob;
+        if(method === 0) blob = new Blob([data]);
+        else if(method === 8 && "DecompressionStream" in window){
+          const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          blob = await new Response(stream).blob();
+        }
+        if(blob) out.push({name:name.split("/").pop(), blob:blob});
+      }catch(e){}
+    }
+    cd += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
 async function onStorageFiles(files){
   let count = 0;
   for(const file of files){
+    if(/\.zip$/i.test(file.name)){
+      toast("Opening zip…");
+      const songs = await unzipAudio(file);
+      for(const s of songs){
+        const title = s.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
+        try{ await idbPut({id:"s"+Date.now()+"-"+count, title:title, blob:s.blob}); count++; }catch(e){}
+      }
+      if(!songs.length) toast("No music found in that zip.");
+      continue;
+    }
     if(!/\.(mp3|m4a|aac|ogg|wav|mp4)$/i.test(file.name) && !/^(audio|video)\//.test(file.type || "")){
       toast(file.name+" is not a music file."); continue;
     }
