@@ -188,7 +188,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.5 · Telegram</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.6</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -360,7 +360,7 @@ function initYT(){
     width:"100%", height:"100%",
     playerVars:{playsinline:1, rel:0, modestbranding:1},
     events:{
-      onReady:()=>{ ytReady = true; if(ytPendingId){ const id=ytPendingId; ytPendingId=null; ytPlayer.loadVideoById(id); } },
+      onReady:()=>{ ytReady = true; try{ ytPlayer.unMute(); ytPlayer.setVolume(100); }catch(e){} if(ytPendingId){ const id=ytPendingId; ytPendingId=null; ytPlayer.loadVideoById(id); } },
       onStateChange:(e)=>{
         if(e.data === YT.PlayerState.PLAYING){ state.playing = true; syncPlayUI(); }
         if(e.data === YT.PlayerState.PAUSED){ state.playing = false; syncPlayUI(); }
@@ -380,9 +380,9 @@ function fmt(sec){
 function setYTWrap(){
   const wrap = $("#ytWrap");
   if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; return; }
-  /* Audio only: the YouTube player stays loaded but hidden.
-     If the phone refuses hidden playback, the watchdog shows it. */
-  wrap.className = state.ytVisible ? "yt-visible" : "yt-audio-only";
+  /* iPhone mutes hidden YouTube players, so the video shows in the
+     full player screen and hides (audio only) back on Home. */
+  wrap.className = (state.playerOpen || state.ytVisible) ? "yt-visible" : "yt-audio-only";
   if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(Math.max(wrap.clientWidth,200), Math.max(wrap.clientHeight,200)); }catch(e){} });
 }
 function updateMediaSession(){
@@ -411,7 +411,50 @@ function synthNote(freq, time, dur, type, vol){
   o.connect(g); g.connect(synthCtx.destination);
   o.start(time); o.stop(time + dur + 0.05);
 }
-function startSynth(song){
+const synthCache = {};
+function bufferToWav(buffer){
+  const ch = buffer.getChannelData(0), sr = buffer.sampleRate;
+  const bytes = 44 + ch.length * 2, ab = new ArrayBuffer(bytes), v = new DataView(ab);
+  const wstr = (o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  wstr(0,"RIFF"); v.setUint32(4, bytes-8, true); wstr(8,"WAVEfmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  wstr(36,"data"); v.setUint32(40, ch.length*2, true);
+  for(let i=0;i<ch.length;i++){ const s = Math.max(-1, Math.min(1, ch[i])); v.setInt16(44+i*2, s*32767, true); }
+  return new Blob([ab], {type:"audio/wav"});
+}
+async function startSynth(song){
+  stopSynthTimer();
+  if(!synthCache[song.id]){
+    const stepDur = 60 / song.tempo / 2, steps = song.pattern.length * 4;
+    const ctx = new OfflineAudioContext(1, Math.ceil(44100 * stepDur * steps), 44100);
+    for(let i=0;i<steps;i++){
+      const semi = song.pattern[i % song.pattern.length], t = i * stepDur;
+      const note = (freq, dur, type, vol)=>{
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+      };
+      if(semi >= 0) note(song.base * Math.pow(2, semi/12), stepDur*0.95, "triangle", 0.25);
+      if(i % 4 === 0) note(song.base/2, stepDur*1.8, "sine", 0.32);
+      if(i % 2 === 1) note(6000, 0.03, "square", 0.02);
+    }
+    const rendered = await ctx.startRendering();
+    synthCache[song.id] = URL.createObjectURL(bufferToWav(rendered));
+  }
+  if(!state.current || state.current.id !== song.id) return;
+  audioEl.loop = true;
+  audioEl.src = synthCache[song.id];
+  audioEl.play().catch(()=>toast("Tap play to start this song."));
+  synthElapsed = 0; synthLastTick = Date.now();
+  synthTimer = setInterval(()=>{
+    const now = Date.now(); synthElapsed += (now - synthLastTick)/1000; synthLastTick = now;
+    if(synthElapsed >= 180){ stopSynthTimer(); audioEl.loop = false; onEnded(); }
+  }, 1000);
+}
+function startSynthOld(song){
   if(!synthCtx) synthCtx = new (window.AudioContext || window.webkitAudioContext)();
   synthCtx.resume();
   stopSynthTimer();
@@ -466,7 +509,9 @@ function playSong(song, queue){
   } else {
     const vid = song.yt;
     state.ytVisible = false;
-    setYTWrap();
+    /* Start visible so iPhone allows sound, then hide on Home. */
+    $("#ytWrap").className = "yt-visible";
+    setTimeout(setYTWrap, 1800);
     clearTimeout(ytWatchdog);
     ytWatchdog = setTimeout(()=>{
       if(state.current && state.current.id === song.id && ytReady && ytPlayer.getPlayerState
@@ -475,19 +520,19 @@ function playSong(song, queue){
         toast("Tap the video play button to start.");
       }
     }, 7000);
-    if(ytReady && ytPlayer.loadVideoById){ ytPlayer.loadVideoById(vid); if(ytPlayer.playVideo) ytPlayer.playVideo(); }
+    if(ytReady && ytPlayer.loadVideoById){ try{ ytPlayer.unMute(); ytPlayer.setVolume(100); }catch(e){} ytPlayer.loadVideoById(vid); if(ytPlayer.playVideo) ytPlayer.playVideo(); }
     else { ytPendingId = vid; loadYouTubeAPI(); }
     state.playing = true;
   }
   renderAll(); startProgress(); updateMediaSession(); keepAwake();
 }
-function stopAudio(){ try{ audioEl.pause(); }catch(e){} }
+function stopAudio(){ try{ audioEl.pause(); audioEl.loop = false; }catch(e){} }
 function togglePlay(){
   const song = state.current;
   if(!song){ playSong(CATALOG[0], CATALOG); return; }
   if(song.type === "synth"){
-    if(state.playing){ stopSynthTimer(); if(synthCtx) synthCtx.suspend(); state.playing = false; }
-    else { const keep = synthElapsed; startSynth(song); synthElapsed = keep; state.playing = true; }
+    if(state.playing){ audioEl.pause(); state.playing = false; }
+    else { audioEl.play().catch(()=>{}); synthLastTick = Date.now(); state.playing = true; }
   } else if(song.type === "storage" || song.type === "mp3"){
     if(audioEl.paused){ audioEl.play().catch(()=>{}); state.playing = true; }
     else { audioEl.pause(); state.playing = false; }
