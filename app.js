@@ -177,7 +177,7 @@ function renderHome(){
     + '<button class="icon-btn" data-nav="search" aria-label="Search">'+ICONS.search+'</button>'
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(40)+'</button></div>'
     + '<div class="hero"><div class="headphones" style="color:rgba(200,245,66,.85)">'+ICONS.headphones+'</div>'
-    + '<p class="brand"><img class="brand-logo" src="logo.svg" alt="Yo Vibes logo"> Yo Vibes</p>'
+    + '<p class="brand"><img class="brand-logo" src="logo.svg?v=2" alt="Yo Vibes logo"> Yo Vibes</p>'
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
