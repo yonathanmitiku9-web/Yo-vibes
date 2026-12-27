@@ -22,6 +22,12 @@ const CATALOG = [
   {id:"e7", title:"Ke Ehud Eske Ehud", artist:"Gossaye Tesfaye", yt:"YxjKorZWThQ", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:120},
   {id:"e8", title:"Selam Yisten", artist:"Gossaye Tesfaye", yt:"IysI1cj4tF0", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:250}
 ];
+const OFFLINE_TRACKS = [
+  {id:"o1", title:"Addis Night Drive", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:95, base:220, tempo:92, pattern:[0,-1,3,5,-1,7,5,3,0,-1,3,10,7,5,3,-1]},
+  {id:"o2", title:"Tizita Breeze", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:45, base:196, tempo:76, pattern:[7,-1,5,3,-1,0,3,5,7,-1,10,7,5,3,-1,-1]},
+  {id:"o3", title:"Lime City Groove", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:130, base:247, tempo:112, pattern:[0,0,-1,7,-1,5,3,5,0,0,-1,10,-1,7,5,3]},
+  {id:"o4", title:"Morning Coffee", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:25, base:175, tempo:84, pattern:[5,-1,3,0,-1,3,5,7,-1,5,3,-1,0,-1,-1,-1]}
+];
 const ICONS = {
   home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>',
@@ -67,7 +73,7 @@ const state = {
   queue: [], queueIndex: -1, current: null, playing:false,
   shuffle:false, repeat:false, playerOpen:false
 };
-function allSongs(){ return CATALOG.concat(state.added, state.storageSongs); }
+function allSongs(){ return CATALOG.concat(OFFLINE_TRACKS, state.added, state.storageSongs); }
 function songById(id){ return allSongs().find(s=>s.id===id) || null; }
 function initials(name){
   return String(name||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -148,6 +154,7 @@ function songRow(song, opts){
     + esc(song.title) + '</div>'
     + '<div class="song-artist">'+esc(song.artist)+'</div>'
     + (song.dur ? '<div class="song-dur">'+esc(song.dur)+'</div>' : "")
+    + ((song.type === "storage" || song.type === "synth") ? '<div class="song-dur" style="color:#8dff2e">Offline ✓</div>' : "")
     + '</div>'
     + (opts.remove
         ? '<button class="row-btn" data-remove="'+esc(song.id)+'" aria-label="Remove">'+ICONS.trash+'</button>'
@@ -181,10 +188,12 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.3</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.4 · Offline</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
+    + '<div class="section-head"><h2>Offline Originals</h2></div>'
+    + rowsHTML(OFFLINE_TRACKS)
     + '<div class="section-head"><h2>Recently Played</h2><button class="see-all" data-nav="library">See All &gt;</button></div>'
     + rowsHTML(shown)
     + '<div class="section-head"><h2>'+(state.homeFilter==="All"?"All Songs":esc(state.homeFilter))+'</h2></div>'
@@ -337,6 +346,7 @@ function showScreen(name){
 /* ---------- Playback ---------- */
 const audioEl = $("#audioEl");
 let ytPlayer = null, ytReady = false, ytPendingId = null, progressTimer = null, ytWatchdog = null, wakeLock = null;
+let synthCtx = null, synthTimer = null, synthStep = 0, synthElapsed = 0, synthLastTick = 0;
 function loadYouTubeAPI(){
   if(window.YT && window.YT.Player){ initYT(); return; }
   const tag = document.createElement("script");
@@ -392,6 +402,34 @@ function updateMediaSession(){
 async function keepAwake(){
   try{ if("wakeLock" in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", ()=>{ wakeLock = null; }); } }catch(e){}
 }
+function synthNote(freq, time, dur, type, vol){
+  const o = synthCtx.createOscillator(), g = synthCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(vol, time + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+  o.connect(g); g.connect(synthCtx.destination);
+  o.start(time); o.stop(time + dur + 0.05);
+}
+function startSynth(song){
+  if(!synthCtx) synthCtx = new (window.AudioContext || window.webkitAudioContext)();
+  synthCtx.resume();
+  stopSynthTimer();
+  synthStep = 0; synthElapsed = 0; synthLastTick = Date.now();
+  const stepMs = 60000 / song.tempo / 2;
+  synthTimer = setInterval(()=>{
+    const now = Date.now();
+    synthElapsed += (now - synthLastTick) / 1000; synthLastTick = now;
+    if(synthElapsed >= 180){ stopSynthTimer(); onEnded(); return; }
+    const semi = song.pattern[synthStep % song.pattern.length];
+    const t = synthCtx.currentTime + 0.03;
+    if(semi >= 0) synthNote(song.base * Math.pow(2, semi/12), t, stepMs/1000*0.95, "triangle", 0.22);
+    if(synthStep % 4 === 0) synthNote(song.base/2, t, stepMs/1000*1.8, "sine", 0.28);
+    if(synthStep % 2 === 1) synthNote(6000, t, 0.03, "square", 0.015);
+    synthStep++;
+  }, stepMs);
+}
+function stopSynthTimer(){ if(synthTimer){ clearInterval(synthTimer); synthTimer = null; } }
 function playSong(song, queue){
   if(!song) return;
   state.current = song;
@@ -403,8 +441,11 @@ function playSong(song, queue){
   }
   state.recent = [song.id].concat(state.recent.filter(id=>id!==song.id)).slice(0,20);
   save("yv_recent", state.recent);
-  stopAudio();
-  if(song.type === "storage" || song.type === "mp3"){
+  stopAudio(); stopSynthTimer();
+  if(song.type === "synth"){
+    if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    setYTWrap(); startSynth(song); state.playing = true;
+  } else if(song.type === "storage" || song.type === "mp3"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
     setYTWrap();
     audioEl.src = song.type === "storage" ? URL.createObjectURL(song.blob) : song.url;
@@ -438,7 +479,10 @@ function stopAudio(){ try{ audioEl.pause(); }catch(e){} }
 function togglePlay(){
   const song = state.current;
   if(!song){ playSong(CATALOG[0], CATALOG); return; }
-  if(song.type === "storage" || song.type === "mp3"){
+  if(song.type === "synth"){
+    if(state.playing){ stopSynthTimer(); if(synthCtx) synthCtx.suspend(); state.playing = false; }
+    else { const keep = synthElapsed; startSynth(song); synthElapsed = keep; state.playing = true; }
+  } else if(song.type === "storage" || song.type === "mp3"){
     if(audioEl.paused){ audioEl.play().catch(()=>{}); state.playing = true; }
     else { audioEl.pause(); state.playing = false; }
   } else if(song.type === "spotify"){
@@ -471,6 +515,7 @@ audioEl.addEventListener("pause", ()=>{ if(state.current && ["storage","mp3"].in
 function currentTimes(){
   const song = state.current;
   if(!song) return {cur:0, dur:0};
+  if(song.type === "synth") return {cur: synthElapsed || 0, dur: 180};
   if(song.type === "storage" || song.type === "mp3")
     return {cur: audioEl.currentTime || 0, dur: audioEl.duration || 0};
   if(ytReady && ytPlayer.getCurrentTime)
@@ -578,6 +623,17 @@ function parseLink(url){
   if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(url)) return {type:"mp3", url:url};
   return null;
 }
+async function downloadMp3Offline(song){
+  try{
+    toast("Downloading for offline…");
+    const res = await fetch(song.url);
+    if(!res.ok) throw new Error("fetch failed");
+    const blob = await res.blob();
+    await idbPut({id:"s"+Date.now(), title:song.title, blob:blob});
+    await loadStorageSongs(); renderAll();
+    toast("Saved offline ✓ Find it in From Storage.");
+  }catch(e){ toast("Could not download that MP3. It will stream online."); }
+}
 function onAddSong(ev){
   ev.preventDefault();
   const title = $("#addTitle").value.trim() || "My Song";
@@ -593,6 +649,7 @@ function onAddSong(ev){
   if(!state.playlist.includes(song.id)){ state.playlist.push(song.id); save("yv_playlist", state.playlist); }
   toast("Song added to your playlist");
   renderAll(); playSong(song, allSongs()); openPlayer();
+  if(song.type === "mp3") downloadMp3Offline(song);
 }
 async function onStorageFiles(files){
   let count = 0;
