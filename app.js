@@ -181,7 +181,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.2</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.3</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -336,7 +336,7 @@ function showScreen(name){
 
 /* ---------- Playback ---------- */
 const audioEl = $("#audioEl");
-let ytPlayer = null, ytReady = false, ytPendingId = null, progressTimer = null;
+let ytPlayer = null, ytReady = false, ytPendingId = null, progressTimer = null, ytWatchdog = null, wakeLock = null;
 function loadYouTubeAPI(){
   if(window.YT && window.YT.Player){ initYT(); return; }
   const tag = document.createElement("script");
@@ -370,8 +370,27 @@ function fmt(sec){
 function setYTWrap(){
   const wrap = $("#ytWrap");
   if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; return; }
-  wrap.className = state.playerOpen ? "yt-in-player" : "yt-mini";
-  if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(wrap.clientWidth, wrap.clientHeight); }catch(e){} });
+  /* Audio only: the YouTube player stays loaded but hidden.
+     If the phone refuses hidden playback, the watchdog shows it. */
+  wrap.className = state.ytVisible ? "yt-visible" : "yt-audio-only";
+  if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(Math.max(wrap.clientWidth,200), Math.max(wrap.clientHeight,200)); }catch(e){} });
+}
+function updateMediaSession(){
+  if(!("mediaSession" in navigator) || !state.current) return;
+  try{
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: state.current.title, artist: state.current.artist, album: "Yo Vibes",
+      artwork: [{src:"logo.svg", sizes:"512x512", type:"image/svg+xml"}]
+    });
+    navigator.mediaSession.playbackState = state.playing ? "playing" : "paused";
+    navigator.mediaSession.setActionHandler("play", ()=>{ if(!state.playing) togglePlay(); });
+    navigator.mediaSession.setActionHandler("pause", ()=>{ if(state.playing) togglePlay(); });
+    navigator.mediaSession.setActionHandler("nexttrack", ()=>step(1));
+    navigator.mediaSession.setActionHandler("previoustrack", ()=>step(-1));
+  }catch(e){}
+}
+async function keepAwake(){
+  try{ if("wakeLock" in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", ()=>{ wakeLock = null; }); } }catch(e){}
 }
 function playSong(song, queue){
   if(!song) return;
@@ -399,12 +418,21 @@ function playSong(song, queue){
     toast("Press play in the Spotify player.");
   } else {
     const vid = song.yt;
+    state.ytVisible = false;
     setYTWrap();
+    clearTimeout(ytWatchdog);
+    ytWatchdog = setTimeout(()=>{
+      if(state.current && state.current.id === song.id && ytReady && ytPlayer.getPlayerState
+         && ytPlayer.getPlayerState() !== 1 && state.playing){
+        state.ytVisible = true; setYTWrap();
+        toast("Tap the video play button to start.");
+      }
+    }, 7000);
     if(ytReady && ytPlayer.loadVideoById){ ytPlayer.loadVideoById(vid); if(ytPlayer.playVideo) ytPlayer.playVideo(); }
     else { ytPendingId = vid; loadYouTubeAPI(); }
     state.playing = true;
   }
-  renderAll(); startProgress();
+  renderAll(); startProgress(); updateMediaSession(); keepAwake();
 }
 function stopAudio(){ try{ audioEl.pause(); }catch(e){} }
 function togglePlay(){
@@ -677,6 +705,15 @@ $("#storageInput").addEventListener("change", (e)=>{
   e.target.value = "";
 });
 function updateOnline(){ $("#offlineBanner").hidden = navigator.onLine; }
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible" && state.playing){
+    keepAwake();
+    if(state.current && state.current.yt && ytReady && ytPlayer.getPlayerState
+       && ytPlayer.getPlayerState() !== 1 && ytPlayer.playVideo) ytPlayer.playVideo();
+    if(state.current && (state.current.type === "storage" || state.current.type === "mp3") && audioEl.paused)
+      audioEl.play().catch(()=>{});
+  }
+});
 window.addEventListener("online", updateOnline);
 window.addEventListener("offline", updateOnline);
 
