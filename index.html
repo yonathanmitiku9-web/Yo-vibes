@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yo Vibes</title>
+<meta name="description" content="Yo Vibes — Yonatan's international and Ethiopian music, all in one place.">
+<meta name="theme-color" content="#050a05">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yo Vibes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23050a05'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23b6f09c' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23c8f542'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23050a05'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23b6f09c' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23c8f542'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="phone">
+  <div id="offlineBanner" class="offline-banner" hidden>You are offline. Your playlist and From Storage songs still work. Full YouTube songs need internet.</div>
+
+  <main id="screens">
+    <section id="screen-home" class="screen active"></section>
+    <section id="screen-search" class="screen"></section>
+    <section id="screen-library" class="screen"></section>
+    <section id="screen-profile" class="screen"></section>
+    <section id="screen-add" class="screen"></section>
+    <section id="screen-storage" class="screen"></section>
+  </main>
+
+  <div id="playerScreen" class="player-screen" hidden></div>
+
+  <div id="ytWrap" class="yt-mini" aria-hidden="true"><div id="ytPlayer"></div></div>
+  <audio id="audioEl" preload="metadata"></audio>
+
+  <div id="miniPlayer" class="mini-player" hidden></div>
+
+  <nav id="tabBar" aria-label="Main">
+    <button class="tab active" data-nav="home"><span class="tab-icon" data-icon="home"></span><span>Home</span></button>
+    <button class="tab" data-nav="search"><span class="tab-icon" data-icon="search"></span><span>Search</span></button>
+    <button class="tab" data-nav="library"><span class="tab-icon" data-icon="library"></span><span>Library</span></button>
+    <button class="tab" data-nav="profile"><span class="tab-icon" data-icon="profile"></span><span>Profile</span></button>
+    <div class="home-indicator"></div>
+  </nav>
+
+  <div id="toast" class="toast" hidden></div>
+  <input type="file" id="photoInput" accept="image/*" hidden>
+  <input type="file" id="storageInput" accept="audio/*" multiple hidden>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
