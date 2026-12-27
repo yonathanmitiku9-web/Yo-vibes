@@ -189,7 +189,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v2.2</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v2.3</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -494,7 +494,7 @@ function playSong(song, queue){
   } else if(song.type === "storage" || song.type === "mp3"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
     setYTWrap();
-    audioEl.src = song.type === "storage" ? URL.createObjectURL(song.blob) : song.url;
+    audioEl.src = song.type === "storage" ? URL.createObjectURL(new Blob([song.blob], {type:(song.blob && song.blob.type) || mimeFor(song.title + ".mp3")})) : song.url;
     audioEl.play().catch(()=>toast("Tap play to start this song."));
     state.playing = true;
   } else if(song.type === "spotify"){
@@ -572,6 +572,8 @@ function onEnded(){
   step(1);
 }
 audioEl.addEventListener("ended", onEnded);
+audioEl.addEventListener("error", ()=>{ if(state.current && state.current.type !== "synth") toast("This file could not play. Try another file."); });
+audioEl.addEventListener("loadedmetadata", ()=>{ if(state.playerOpen) renderPlayer(); });
 audioEl.addEventListener("play", ()=>{ state.playing = true; syncPlayUI(); });
 audioEl.addEventListener("pause", ()=>{ if(state.current && ["storage","mp3"].includes(state.current.type)){ state.playing = false; syncPlayUI(); } });
 function currentTimes(){
@@ -730,6 +732,10 @@ function onAddSong(ev){
   renderAll(); playSong(song, allSongs()); openPlayer();
   if(song.type === "mp3") downloadMp3Offline(song);
 }
+function mimeFor(name){
+  const ext = (String(name).split(".").pop() || "").toLowerCase();
+  return {mp3:"audio/mpeg", m4a:"audio/mp4", aac:"audio/aac", ogg:"audio/ogg", wav:"audio/wav", mp4:"video/mp4"}[ext] || "audio/mpeg";
+}
 async function unzipAudio(file){
   const buf = new Uint8Array(await file.arrayBuffer());
   const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -755,10 +761,10 @@ async function unzipAudio(file){
       const data = buf.slice(dataStart, dataStart + compSize);
       try{
         let blob;
-        if(method === 0) blob = new Blob([data]);
+        if(method === 0) blob = new Blob([data], {type:mimeFor(name)});
         else if(method === 8 && "DecompressionStream" in window){
           const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-          blob = await new Response(stream).blob();
+          blob = new Blob([await new Response(stream).arrayBuffer()], {type:mimeFor(name)});
         }
         if(blob) out.push({name:name.split("/").pop(), blob:blob});
       }catch(e){}
