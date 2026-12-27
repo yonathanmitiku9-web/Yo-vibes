@@ -189,7 +189,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v2.0</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v2.1</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -733,6 +733,9 @@ function onAddSong(ev){
 async function onStorageFiles(files){
   let count = 0;
   for(const file of files){
+    if(!/\.(mp3|m4a|aac|ogg|wav|mp4)$/i.test(file.name) && !/^(audio|video)\//.test(file.type || "")){
+      toast(file.name+" is not a music file."); continue;
+    }
     const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
     const rec = {id:"s"+Date.now()+"-"+count, title:title, blob:file};
     try{ await idbPut(rec); count++; }catch(e){}
