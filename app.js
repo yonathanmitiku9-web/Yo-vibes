@@ -188,7 +188,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.6</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.7</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -380,9 +380,9 @@ function fmt(sec){
 function setYTWrap(){
   const wrap = $("#ytWrap");
   if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; return; }
-  /* iPhone mutes hidden YouTube players, so the video shows in the
-     full player screen and hides (audio only) back on Home. */
-  wrap.className = (state.playerOpen || state.ytVisible) ? "yt-visible" : "yt-audio-only";
+  /* iPhone stops hidden YouTube players, so on Home the video stays
+     as a small floating player and audio keeps playing. */
+  wrap.className = (state.playerOpen || state.ytVisible) ? "yt-visible" : "yt-mini";
   if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(Math.max(wrap.clientWidth,200), Math.max(wrap.clientHeight,200)); }catch(e){} });
 }
 function updateMediaSession(){
