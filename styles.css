@@ -136,6 +136,11 @@ input{font:inherit}
 .mini-play{width:42px;height:42px;border-radius:50%;background:var(--lime);color:#101a05;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .mini-play svg{width:18px;height:18px}
+.mini-close{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.mini-close svg{width:15px;height:15px}
+.yt-close{position:fixed;right:6px;bottom:calc(158px + env(safe-area-inset-bottom) + 104px);width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;display:flex;align-items:center;justify-content:center;z-index:66;border:1px solid rgba(255,255,255,.4)}
+.yt-close svg{width:14px;height:14px}
+.yt-close[hidden]{display:none}
 #tabBar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;
   width:min(430px,100%);background:#000;border-top:1px solid var(--line);
   display:grid;grid-template-columns:repeat(4,1fr);z-index:50;

@@ -53,6 +53,7 @@ const ICONS = {
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg>',
   folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>',
   headphones:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.4" height="7" rx="2.2" fill="currentColor" stroke="none"/><rect x="16.6" y="14" width="4.4" height="7" rx="2.2" fill="currentColor" stroke="none"/></svg>'
 };
@@ -188,7 +189,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.7</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.8</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -379,10 +380,12 @@ function fmt(sec){
 }
 function setYTWrap(){
   const wrap = $("#ytWrap");
-  if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; return; }
+  if(!state.current || !state.current.yt){ wrap.className = "yt-hidden"; const x0 = $("#ytClose"); if(x0) x0.hidden = true; return; }
   /* iPhone stops hidden YouTube players, so on Home the video stays
      as a small floating player and audio keeps playing. */
   wrap.className = (state.playerOpen || state.ytVisible) ? "yt-visible" : "yt-mini";
+  const xc = $("#ytClose");
+  if(xc){ xc.hidden = state.playerOpen; xc.className = "yt-close"; }
   if(ytPlayer && ytPlayer.setSize) requestAnimationFrame(()=>{ try{ ytPlayer.setSize(Math.max(wrap.clientWidth,200), Math.max(wrap.clientHeight,200)); }catch(e){} });
 }
 function updateMediaSession(){
@@ -475,7 +478,7 @@ function startSynthOld(song){
 function stopSynthTimer(){ if(synthTimer){ clearInterval(synthTimer); synthTimer = null; } }
 function playSong(song, queue){
   if(!song) return;
-  state.current = song;
+  state.current = song; state.stopped = false;
   if(queue && queue.length){ state.queue = queue.slice(); state.queueIndex = state.queue.findIndex(s=>s.id===song.id); }
   else if(!state.queue.length || !state.queue.some(s=>s.id===song.id)){
     state.queue = allSongs(); state.queueIndex = state.queue.findIndex(s=>s.id===song.id);
@@ -527,6 +530,14 @@ function playSong(song, queue){
   renderAll(); startProgress(); updateMediaSession(); keepAwake();
 }
 function stopAudio(){ try{ audioEl.pause(); audioEl.loop = false; }catch(e){} }
+function stopPlayback(){
+  if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+  stopAudio(); stopSynthTimer(); clearTimeout(ytWatchdog);
+  state.playing = false; state.stopped = true;
+  $("#ytWrap").className = "yt-hidden";
+  const xc = $("#ytClose"); if(xc) xc.hidden = true;
+  updateMediaSession(); syncPlayUI();
+}
 function togglePlay(){
   const song = state.current;
   if(!song){ playSong(CATALOG[0], CATALOG); return; }
@@ -588,14 +599,15 @@ function startProgress(){
 function syncPlayUI(){ renderMini(); if(state.playerOpen) renderPlayer(); renderHome(); renderLibrary(); }
 function renderMini(){
   const mini = $("#miniPlayer");
-  if(!state.current || state.playerOpen){ mini.hidden = true; return; }
+  if(!state.current || state.playerOpen || state.stopped){ mini.hidden = true; return; }
   mini.hidden = false;
   mini.innerHTML = coverHTML(state.current)
     + '<div class="song-meta" data-action="open-player"><div class="song-title">'+esc(state.current.title)+'</div>'
     + '<div class="song-artist">'+esc(state.current.artist)+'</div></div>'
     + (state.playing ? '<span class="eq"><i></i><i></i><i></i></span>' : "")
     + '<button class="mini-play" data-action="toggle" aria-label="Play or pause">'
-    + (state.playing ? ICONS.pause : ICONS.play) + '</button>';
+    + (state.playing ? ICONS.pause : ICONS.play) + '</button>'
+    + '<button class="mini-close" data-action="stop" aria-label="Stop music">'+ICONS.close+'</button>';
 }
 function openPlayer(){ state.playerOpen = true; $("#playerScreen").hidden = false; renderPlayer(); renderMini(); startProgress(); }
 function closePlayer(){
@@ -787,6 +799,7 @@ document.addEventListener("click", (ev)=>{
     const a = act.dataset.action;
     if(a === "explore"){ playSong(CATALOG[0], CATALOG); openPlayer(); }
     else if(a === "toggle") togglePlay();
+    else if(a === "stop") stopPlayback();
     else if(a === "next") step(1);
     else if(a === "prev") step(-1);
     else if(a === "shuffle"){ state.shuffle = !state.shuffle; toast("Shuffle "+(state.shuffle?"on":"off")); renderPlayer(); }
