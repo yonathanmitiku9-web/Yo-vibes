@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Yo Vibes logo">
+  <rect width="512" height="512" rx="112" fill="#04140a"/>
+  <circle cx="256" cy="256" r="222" fill="#07240f"/>
+  <circle cx="256" cy="256" r="222" fill="none" stroke="#8dff2e" stroke-width="5" opacity="0.75"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#8dff2e" stroke-width="2" stroke-dasharray="10 7" opacity="0.55"/>
+  <g fill="#8dff2e">
+    <path d="M92 104h92l72 112 72-112h92L292 300v44H220v-44z"/>
+    <path d="M198 362 L198 442 L268 402 Z" stroke="#8dff2e" stroke-width="20" stroke-linejoin="round"/>
+    <rect x="316" y="258" width="30" height="58" rx="8"/>
+    <rect x="362" y="216" width="30" height="100" rx="8"/>
+    <rect x="408" y="158" width="30" height="158" rx="8"/>
+  </g>
+</svg>
