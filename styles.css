@@ -221,3 +221,22 @@ input{font:inherit}
   border:1px solid rgba(200,245,66,.45);border-radius:999px;padding:4px 12px;
   font-size:12px;font-weight:700;margin-top:12px}
 </style>
+
+/* White theme */
+body.light{--bg:#ffffff;--bg2:#f4f7f0;--card:#f2f6ee;--card2:#e8f0e0;--text:#101a05;--muted:#5c6b5c;--line:rgba(16,26,5,.1);background:#fff}
+body.light #phone{background:linear-gradient(180deg,#eef6e4 0%,#ffffff 340px)}
+body.light #tabBar{background:#fff}
+body.light .tab{color:#5c6b5c}
+body.light .tab.active{color:#4a7a05}
+body.light .home-indicator{background:rgba(16,26,5,.7)}
+body.light .icon-btn{background:rgba(16,26,5,.07)}
+body.light .tile{color:#223312}
+body.light .row-btn{background:rgba(16,26,5,.07)}
+body.light .mini-player{background:#ffffff;border-color:rgba(16,26,5,.12);box-shadow:0 10px 30px rgba(16,26,5,.18)}
+body.light .mini-close{background:rgba(16,26,5,.08);color:#101a05}
+body.light .pill.ghost{background:rgba(16,26,5,.08)}
+body.light input{background:#f2f6ee;color:#101a05}
+.theme-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;font-weight:700}
+.theme-toggle{display:flex;background:rgba(127,160,127,.18);border-radius:999px;padding:3px}
+.theme-toggle button{padding:8px 14px;border-radius:999px;font-weight:700;color:var(--muted)}
+.theme-toggle button.selected{background:var(--lime);color:#101a05}

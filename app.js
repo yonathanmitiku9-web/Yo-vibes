@@ -72,7 +72,7 @@ const state = {
   following: load("yv_following", []),
   storageSongs: [],
   queue: [], queueIndex: -1, current: null, playing:false,
-  shuffle:false, repeat:false, playerOpen:false
+  shuffle:false, repeat:false, playerOpen:false, theme: load("yv_theme","dark")
 };
 function allSongs(){ return CATALOG.concat(OFFLINE_TRACKS, state.added, state.storageSongs); }
 function songById(id){ return allSongs().find(s=>s.id===id) || null; }
@@ -190,7 +190,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v2.7 · Capsule</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v2.8</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -266,7 +266,11 @@ function renderLibrary(){
   } else {
     body = '<div class="empty">No podcasts yet.<br>Add a song by link from your Profile, or pick audio files from your phone storage.</div>'
       + '<button class="menu-row" data-nav="storage">'+ICONS.folder+' From Storage <span class="chev">&rsaquo;</span></button>'
-      + '<button class="menu-row" data-nav="add">'+ICONS.link+' Add by Link <span class="chev">&rsaquo;</span></button>';
+      + '<div class="theme-row"><span>Theme</span><div class="theme-toggle">'
+    + '<button class="'+(state.theme!=="light"?"selected":"")+'" data-action="theme-dark">🌙 Dark</button>'
+    + '<button class="'+(state.theme==="light"?"selected":"")+'" data-action="theme-light">☀️ White</button>'
+    + '</div></div>'
+    + '<button class="menu-row" data-nav="add">'+ICONS.link+' Add by Link <span class="chev">&rsaquo;</span></button>';
   }
   const recentArtists = [...new Map(
     (state.recent.map(songById).filter(Boolean).length
@@ -304,6 +308,10 @@ function renderProfile(){
     + '<div class="stat"><b>'+state.favorites.length+'</b><span>Favorites</span></div>'
     + '<div class="stat"><b>'+state.storageSongs.length+'</b><span>Offline</span></div>'
     + '<div class="stat"><b>'+state.following.length+'</b><span>Following</span></div></div>'
+    + '<div class="theme-row"><span>Theme</span><div class="theme-toggle">'
+    + '<button class="'+(state.theme!=="light"?"selected":"")+'" data-action="theme-dark">🌙 Dark</button>'
+    + '<button class="'+(state.theme==="light"?"selected":"")+'" data-action="theme-light">☀️ White</button>'
+    + '</div></div>'
     + '<button class="menu-row" data-nav="add">'+ICONS.link+' Add by Link <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="storage">'+ICONS.folder+' From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="library">'+ICONS.library+' Your Library <span class="chev">&rsaquo;</span></button>'
@@ -332,6 +340,11 @@ function renderStorage(){
     + '<div class="section-head"><h2>Offline Songs</h2></div>'
     + (state.storageSongs.length ? rowsHTML(state.storageSongs, {remove:true})
         : '<div class="empty">No offline songs yet.</div>');
+}
+function applyTheme(){
+  document.body.classList.toggle("light", state.theme === "light");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", state.theme === "light" ? "#ffffff" : "#050a05");
 }
 function renderAll(){
   renderHome(); renderSearch(); renderLibrary(); renderProfile(); renderAdd(); renderStorage();
@@ -857,6 +870,11 @@ document.addEventListener("click", (ev)=>{
     if(a === "explore"){ playSong(CATALOG[0], CATALOG); openPlayer(); }
     else if(a === "toggle") togglePlay();
     else if(a === "stop") stopPlayback();
+    else if(a === "theme-dark" || a === "theme-light"){
+      state.theme = a === "theme-light" ? "light" : "dark";
+      save("yv_theme", state.theme); applyTheme(); renderAll();
+      toast(state.theme === "light" ? "White theme" : "Dark theme");
+    }
     else if(a === "next") step(1);
     else if(a === "prev") step(-1);
     else if(a === "shuffle"){ state.shuffle = !state.shuffle; toast("Shuffle "+(state.shuffle?"on":"off")); renderPlayer(); }
@@ -915,6 +933,7 @@ window.addEventListener("offline", updateOnline);
 $$("#tabBar .tab-icon").forEach(el=>{ el.innerHTML = ICONS[el.dataset.icon] || ""; });
 (async function init(){
   await loadStorageSongs();
+  applyTheme();
   renderAll();
   showScreen("home");
   updateOnline();
