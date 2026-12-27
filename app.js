@@ -188,7 +188,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v1.4 · Offline</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v1.5 · Telegram</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -314,9 +314,9 @@ function renderAdd(){
     + '<form class="form" id="addForm">'
     + '<label for="addTitle">Song title</label><input id="addTitle" type="text" placeholder="Song title" autocomplete="off">'
     + '<label for="addArtist">Artist</label><input id="addArtist" type="text" placeholder="Artist" autocomplete="off">'
-    + '<label for="addUrl">YouTube, Spotify or MP3 link</label><input id="addUrl" type="url" placeholder="Paste link here" autocomplete="off">'
+    + '<label for="addUrl">YouTube, Spotify, Telegram or MP3 link</label><input id="addUrl" type="url" placeholder="Paste link here" autocomplete="off">'
     + '<button class="pill" type="submit">Add Song</button></form>'
-    + '<p class="hint">YouTube links play the full song inside Yo Vibes. MP3 links play directly. Spotify links open the Spotify player inside the song screen.</p>'
+    + '<p class="hint">YouTube links play the full song inside Yo Vibes. Telegram post links open the Telegram player inside the song screen. MP3 links download for offline. For Telegram songs offline, download the file in Telegram, then add it in From Storage.</p>'
     + (state.added.length
         ? '<div class="section-head"><h2>Added by You</h2></div>' + rowsHTML(state.added, {remove:true})
         : "");
@@ -457,6 +457,12 @@ function playSong(song, queue){
     state.playing = false;
     openPlayer();
     toast("Press play in the Spotify player.");
+  } else if(song.type === "telegram"){
+    if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+    setYTWrap();
+    state.playing = false;
+    openPlayer();
+    toast("Press play in the Telegram player.");
   } else {
     const vid = song.yt;
     state.ytVisible = false;
@@ -485,7 +491,7 @@ function togglePlay(){
   } else if(song.type === "storage" || song.type === "mp3"){
     if(audioEl.paused){ audioEl.play().catch(()=>{}); state.playing = true; }
     else { audioEl.pause(); state.playing = false; }
-  } else if(song.type === "spotify"){
+  } else if(song.type === "spotify" || song.type === "telegram"){
     openPlayer(); return;
   } else if(!ytReady){ ytPendingId = song.yt; loadYouTubeAPI(); state.playing = true; setYTWrap();
   } else if(ytReady && ytPlayer.getPlayerState){
@@ -577,6 +583,7 @@ function renderPlayer(){
     + (song.type === "spotify"
         ? '<iframe class="spotify-frame" src="https://open.spotify.com/embed/track/'+esc(song.spotifyId)+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>'
         : "")
+    + (song.type === "telegram" ? '<div id="tgEmbed" class="tg-embed"></div>' : "")
     + '<h2 class="player-title">'+esc(song.title)+'</h2><p class="player-artist">'+esc(song.artist)+'</p>'
     + '<div class="progress-wrap"><input id="seekBar" type="range" min="0" max="'+Math.max(1,Math.floor(t.dur))+'" value="'+Math.floor(t.cur)+'" aria-label="Seek">'
     + '<div class="times"><span id="timeCur">'+fmt(t.cur)+'</span><span id="timeDur">'+fmt(t.dur)+'</span></div></div>'
@@ -601,6 +608,18 @@ function renderPlayer(){
     else if(ytReady && ytPlayer.seekTo) ytPlayer.seekTo(v, true);
   });
   setYTWrap();
+  if(song.type === "telegram" && song.tgPost){
+    const box = $("#tgEmbed");
+    if(box && !box.dataset.loaded){
+      box.dataset.loaded = "1";
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://telegram.org/js/telegram-widget.js?22";
+      s.setAttribute("data-telegram-post", song.tgPost);
+      s.setAttribute("data-width", "100%");
+      box.appendChild(s);
+    }
+  }
 }
 
 /* ---------- Actions ---------- */
@@ -620,6 +639,9 @@ function parseLink(url){
   if(m) return {type:"youtube", yt:m[1]};
   m = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]+)/);
   if(m) return {type:"spotify", spotifyId:m[1]};
+  m = url.match(/(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{4,})\/(\d+)/);
+  if(m && m[1] !== "c" && m[1] !== "joinchat" && m[1] !== "addstickers")
+    return {type:"telegram", tgPost:m[1]+"/"+m[2]};
   if(/^https?:\/\/.+\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(url)) return {type:"mp3", url:url};
   return null;
 }
@@ -640,7 +662,7 @@ function onAddSong(ev){
   const artist = $("#addArtist").value.trim() || "Unknown Artist";
   const url = $("#addUrl").value.trim();
   const parsed = parseLink(url);
-  if(!parsed){ toast("Paste a YouTube, Spotify or MP3 link."); return; }
+  if(!parsed){ toast("Paste a YouTube, Spotify, Telegram or MP3 link."); return; }
   const song = Object.assign({
     id:"u"+Date.now(), title:title, artist:artist, dur:"",
     genre:"Added by you", group:"Added", hue: 80 + (title.length*17)%240
