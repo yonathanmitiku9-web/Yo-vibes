@@ -84,7 +84,49 @@ function coverStyle(song){
   return "background:linear-gradient(135deg,hsl("+h+",62%,34%),hsl("+((h+70)%360)+",72%,18%))";
 }
 function coverHTML(song, cls){
-  return '<div class="'+(cls||"cover")+'" style="'+coverStyle(song)+'"><span class="initials">'+esc(initials(song.artist))+'</span></div>';
+  let img = "";
+  if(song.art) img = song.art;
+  else if(song.yt) img = "https://img.youtube.com/vi/"+song.yt+"/hqdefault.jpg";
+  else if(song.type === "synth") img = "logo.svg?v=2";
+  return '<div class="'+(cls||"cover")+'" style="'+coverStyle(song)+'">'
+    + (img ? '<img class="cover-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.remove()">' : "")
+    + '<span class="initials">'+esc(initials(song.artist))+'</span></div>';
+}
+async function extractArtwork(blob){
+  try{
+    const buf = new Uint8Array(await blob.slice(0, 2000000).arrayBuffer());
+    if(buf[0] !== 0x49 || buf[1] !== 0x44 || buf[2] !== 0x33) return null; /* ID3 */
+    const ver = buf[3];
+    let pos = 10;
+    const tagSize = ((buf[6]&0x7f)<<21)|((buf[7]&0x7f)<<14)|((buf[8]&0x7f)<<7)|(buf[9]&0x7f);
+    const end = Math.min(buf.length, 10 + tagSize);
+    while(pos + 10 < end){
+      const id = String.fromCharCode(buf[pos],buf[pos+1],buf[pos+2],buf[pos+3]);
+      if(!/^[A-Z0-9]{4}$/.test(id)) break;
+      let size;
+      if(ver >= 4) size = ((buf[pos+4]&0x7f)<<21)|((buf[pos+5]&0x7f)<<14)|((buf[pos+6]&0x7f)<<7)|(buf[pos+7]&0x7f);
+      else size = (buf[pos+4]<<24)|(buf[pos+5]<<16)|(buf[pos+6]<<8)|buf[pos+7];
+      if(size <= 0 || pos + 10 + size > end + 10) break;
+      if(id === "APIC"){
+        let p = pos + 10;
+        const enc = buf[p++];
+        let mime = "";
+        while(p < end && buf[p] !== 0) mime += String.fromCharCode(buf[p++]);
+        p++; p++; /* mime null + picture type */
+        if(enc === 1 || enc === 2){ while(p + 1 < end && !(buf[p] === 0 && buf[p+1] === 0)) p += 2; p += 2; }
+        else { while(p < end && buf[p] !== 0) p++; p++; }
+        const imgBytes = buf.slice(p, pos + 10 + size);
+        if(imgBytes.length > 100 && imgBytes.length < 1500000){
+          let bin = "";
+          for(let i=0;i<imgBytes.length;i+=8192) bin += String.fromCharCode.apply(null, imgBytes.subarray(i, i+8192));
+          return "data:"+(mime || "image/jpeg")+";base64,"+btoa(bin);
+        }
+        return null;
+      }
+      pos += 10 + size;
+    }
+  }catch(e){}
+  return null;
 }
 let toastTimer = null;
 function toast(msg){
@@ -131,7 +173,7 @@ async function loadStorageSongs(){
     const rows = await idbAll();
     state.storageSongs = rows.map(r=>({
       id:r.id, title:r.title, artist:"From Storage", type:"storage",
-      blob:r.blob, dur:"", genre:"Offline", group:"Offline",
+      blob:r.blob, art:r.art || null, dur:"", genre:"Offline", group:"Offline",
       hue: 95 + (r.title.length * 13) % 160
     }));
   }catch(e){ state.storageSongs = []; }
@@ -190,7 +232,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v2.8</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v2.9</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -647,6 +689,9 @@ function renderPlayer(){
     + '<div class="spacer"></div>'
     + '<button class="icon-btn" data-action="share" aria-label="Share">'+ICONS.share+'</button></div>'
     + '<div class="player-cover-wrap"><div class="player-cover" id="playerCover" style="'+coverStyle(song)+'">'
+    + ((song.art || song.yt || song.type === "synth")
+        ? '<img class="cover-img" src="'+esc(song.art || (song.yt ? "https://img.youtube.com/vi/"+song.yt+"/hqdefault.jpg" : "logo.svg?v=2"))+'" alt="" onerror="this.remove()">'
+        : "")
     + '<span class="initials">'+esc(initials(song.artist))+'</span></div>'
     + '<div class="player-side">'
     + '<button class="side-btn'+(fav?" fav-on":"")+'" data-fav="'+esc(song.id)+'" aria-label="Favorite">'+(fav?ICONS.heart:ICONS.heartO)+'</button>'
@@ -795,7 +840,7 @@ async function onStorageFiles(files){
       const songs = await unzipAudio(file);
       for(const s of songs){
         const title = s.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
-        try{ await idbPut({id:"s"+Date.now()+"-"+count, title:title, blob:s.blob}); count++; }catch(e){}
+        try{ await idbPut({id:"s"+Date.now()+"-"+count, title:title, blob:s.blob, art:await extractArtwork(s.blob)}); count++; }catch(e){}
       }
       if(!songs.length) toast("No music found in that zip.");
       continue;
@@ -804,7 +849,7 @@ async function onStorageFiles(files){
       toast(file.name+" is not a music file."); continue;
     }
     const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
-    const rec = {id:"s"+Date.now()+"-"+count, title:title, blob:file};
+    const rec = {id:"s"+Date.now()+"-"+count, title:title, blob:file, art:await extractArtwork(file)};
     try{ await idbPut(rec); count++; }catch(e){}
   }
   await loadStorageSongs(); renderAll();
