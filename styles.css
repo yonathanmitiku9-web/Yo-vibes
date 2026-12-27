@@ -131,6 +131,7 @@ input{font:inherit}
   background:#16281a;border:1px solid rgba(200,245,66,.35);border-radius:18px;
   display:flex;align-items:center;gap:11px;padding:9px 12px;z-index:40;
   box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.mini-player[hidden]{display:none}
 .mini-player .cover{width:44px;height:44px;border-radius:10px}
 .mini-player .song-title{font-size:14px}
 .mini-play{width:42px;height:42px;border-radius:50%;background:var(--lime);color:#101a05;
