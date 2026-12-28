@@ -4,7 +4,7 @@
   --line:rgba(255,255,255,.08); --radius:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:#000;color:var(--text);
+html,body{margin:0;padding:0;background:#000;color:var(--text);-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 input{font:inherit}
@@ -13,7 +13,7 @@ input{font:inherit}
   padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .offline-banner{margin:12px 16px 0;padding:10px 14px;border-radius:12px;
   background:#2a2a12;color:#f5e9a8;font-size:13px;line-height:1.4}
-.screen{display:none;padding:18px 16px 24px}
+.screen{display:none;padding:14px 14px 24px}
 .screen.active{display:block}
 .top-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .icon-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);
@@ -24,7 +24,7 @@ input{font:inherit}
   background:linear-gradient(135deg,#3f7a2e,#c8f542);display:flex;align-items:center;justify-content:center;
   font-weight:700;color:#0a140a;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.hero{position:relative;border-radius:24px;overflow:hidden;padding:26px 20px 22px;isolation:isolate;
+.hero{position:relative;border-radius:22px;overflow:hidden;padding:20px 16px 18px;isolation:isolate;
   background:
    radial-gradient(260px 260px at 92% 8%,rgba(141,255,46,.75),transparent 62%),
    radial-gradient(320px 280px at 100% 110%,rgba(46,125,50,.8),transparent 70%),
@@ -46,7 +46,7 @@ input{font:inherit}
 .hero h1,.hero p,.hero .brand,.hero .pill,.hero .version-pill{position:relative;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .hero .brand{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime2);margin:0 0 8px}
 .brand-logo{width:38px;height:38px;border-radius:10px}
-.hero h1{margin:0;font-size:38px;line-height:1.05;font-weight:800}
+.hero h1{margin:0;font-size:31px;line-height:1.05;font-weight:800}
 .hero h1 .lime{color:var(--lime)}
 .hero p{margin:10px 0 18px;color:#d7e4d7;font-size:15px}
 .hero .headphones{position:absolute;right:6px;top:34px;width:128px;height:128px;opacity:.95}
@@ -60,22 +60,22 @@ input{font:inherit}
 .tile svg{width:24px;height:24px;color:var(--lime);display:block;margin:0 auto 7px}
 .tile.selected{outline:2px solid var(--lime)}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 12px}
-.section-head h2{margin:0;font-size:21px}
+.section-head h2{margin:0;font-size:18px}
 .see-all{color:var(--lime);font-size:13px;font-weight:600}
 .song-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
   background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:10px 12px;margin-bottom:10px}
 .song-row.playing{outline:1.5px solid var(--lime)}
-.cover{width:52px;height:52px;border-radius:12px;flex:0 0 auto;position:relative;overflow:hidden;
+.cover{width:46px;height:46px;border-radius:12px;flex:0 0 auto;position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.92)}
 .cover svg{width:24px;height:24px}
 .cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover .initials{position:relative;font-weight:800;font-size:17px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .song-meta{flex:1;min-width:0}
-.song-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-title{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .song-artist{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .song-dur{color:var(--muted);font-size:12px;margin-top:2px}
-.row-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.09);
+.row-btn{width:33px;height:33px;border-radius:50%;background:rgba(255,255,255,.09);
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .row-btn svg{width:17px;height:17px}
 .row-btn.lime{background:var(--lime);color:#101a05}
@@ -93,7 +93,7 @@ input{font:inherit}
 .chip{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:var(--card2);
   border:1px solid var(--line);font-size:14px;font-weight:600}
 .chip.selected{background:var(--lime);color:#101a05;border-color:var(--lime)}
-.lib-title{font-size:30px;font-weight:800;margin:4px 0 16px}
+.lib-title{font-size:25px;font-weight:800;margin:4px 0 16px}
 .lib-title .lime{color:var(--lime)}
 .playlist-cards{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
 .playlist-cards::-webkit-scrollbar{display:none}
