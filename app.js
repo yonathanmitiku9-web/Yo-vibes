@@ -232,7 +232,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.1</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.2</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -482,31 +482,52 @@ function bufferToWav(buffer){
   for(let i=0;i<ch.length;i++){ const s = Math.max(-1, Math.min(1, ch[i])); v.setInt16(44+i*2, s*32767, true); }
   return new Blob([ab], {type:"audio/wav"});
 }
+function playAudioSrc(src){
+  try{
+    audioEl.muted = false; audioEl.volume = 1;
+    audioEl.pause();
+    audioEl.src = src;
+    audioEl.load();
+    const p = audioEl.play();
+    if(p && p.catch) p.catch(()=>{
+      const retry = ()=>{ audioEl.removeEventListener("canplay", retry); audioEl.play().catch(()=>toast("Tap play to start this song.")); };
+      audioEl.addEventListener("canplay", retry);
+    });
+  }catch(e){ toast("Tap play to start this song."); }
+}
+async function renderSynth(song){
+  if(synthCache[song.id]) return synthCache[song.id];
+  const stepDur = 60 / song.tempo / 2, steps = song.pattern.length * 4;
+  const ctx = new OfflineAudioContext(1, Math.ceil(44100 * stepDur * steps), 44100);
+  for(let i=0;i<steps;i++){
+    const semi = song.pattern[i % song.pattern.length], t = i * stepDur;
+    const note = (freq, dur, type, vol)=>{
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
+    };
+    if(semi >= 0) note(song.base * Math.pow(2, semi/12), stepDur*0.95, "triangle", 0.25);
+    if(i % 4 === 0) note(song.base/2, stepDur*1.8, "sine", 0.32);
+    if(i % 2 === 1) note(6000, 0.03, "square", 0.02);
+  }
+  const rendered = await ctx.startRendering();
+  synthCache[song.id] = URL.createObjectURL(bufferToWav(rendered));
+  return synthCache[song.id];
+}
+let synthWarmed = false;
+function prewarmSynth(){
+  if(synthWarmed) return; synthWarmed = true;
+  OFFLINE_TRACKS.forEach(s=>{ renderSynth(s).catch(()=>{}); });
+}
+document.addEventListener("pointerdown", prewarmSynth, {once:true});
 async function startSynth(song){
   stopSynthTimer();
-  if(!synthCache[song.id]){
-    const stepDur = 60 / song.tempo / 2, steps = song.pattern.length * 4;
-    const ctx = new OfflineAudioContext(1, Math.ceil(44100 * stepDur * steps), 44100);
-    for(let i=0;i<steps;i++){
-      const semi = song.pattern[i % song.pattern.length], t = i * stepDur;
-      const note = (freq, dur, type, vol)=>{
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, t+dur);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.05);
-      };
-      if(semi >= 0) note(song.base * Math.pow(2, semi/12), stepDur*0.95, "triangle", 0.25);
-      if(i % 4 === 0) note(song.base/2, stepDur*1.8, "sine", 0.32);
-      if(i % 2 === 1) note(6000, 0.03, "square", 0.02);
-    }
-    const rendered = await ctx.startRendering();
-    synthCache[song.id] = URL.createObjectURL(bufferToWav(rendered));
-  }
+  const src = synthCache[song.id] || await renderSynth(song);
   if(!state.current || state.current.id !== song.id) return;
   audioEl.loop = true;
-  audioEl.src = synthCache[song.id];
-  audioEl.play().catch(()=>toast("Tap play to start this song."));
+  playAudioSrc(src);
   synthElapsed = 0; synthLastTick = Date.now();
   synthTimer = setInterval(()=>{
     const now = Date.now(); synthElapsed += (now - synthLastTick)/1000; synthLastTick = now;
@@ -550,8 +571,7 @@ function playSong(song, queue){
   } else if(song.type === "storage" || song.type === "mp3"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
     setYTWrap();
-    audioEl.src = song.type === "storage" ? URL.createObjectURL(new Blob([song.blob], {type:(song.blob && song.blob.type) || mimeFor(song.title + ".mp3")})) : song.url;
-    audioEl.play().catch(()=>toast("Tap play to start this song."));
+    playAudioSrc(song.type === "storage" ? URL.createObjectURL(new Blob([song.blob], {type:(song.blob && song.blob.type) || mimeFor(song.title + ".mp3")})) : song.url);
     state.playing = true;
   } else if(song.type === "spotify"){
     if(ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
