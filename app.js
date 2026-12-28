@@ -235,7 +235,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.4</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.5</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -418,11 +418,11 @@ function initYT(){
   if(ytPlayer) return;
   ytPlayer = new YT.Player("ytPlayer", {
     width:"100%", height:"100%",
-    playerVars:{playsinline:1, rel:0, modestbranding:1},
+    playerVars:{playsinline:1, rel:0, modestbranding:1, mute:0},
     events:{
       onReady:()=>{ ytReady = true; try{ ytPlayer.unMute(); ytPlayer.setVolume(100); }catch(e){} if(ytPendingId){ const id=ytPendingId; ytPendingId=null; ytPlayer.loadVideoById(id); } },
       onStateChange:(e)=>{
-        if(e.data === YT.PlayerState.PLAYING){ state.playing = true; syncPlayUI(); }
+        if(e.data === YT.PlayerState.PLAYING){ state.playing = true; try{ ytPlayer.unMute(); ytPlayer.setVolume(100); }catch(err){} syncPlayUI(); }
         if(e.data === YT.PlayerState.PAUSED){ state.playing = false; syncPlayUI(); }
         if(e.data === YT.PlayerState.ENDED){ onEnded(); }
       },
@@ -602,7 +602,14 @@ function playSong(song, queue){
         toast("Tap the video play button to start.");
       }
     }, 7000);
-    if(ytReady && ytPlayer.loadVideoById){ try{ ytPlayer.unMute(); ytPlayer.setVolume(100); }catch(e){} ytPlayer.loadVideoById(vid); if(ytPlayer.playVideo) ytPlayer.playVideo(); }
+    if(ytReady && ytPlayer.loadVideoById){
+      ytPlayer.loadVideoById(vid);
+      [300, 1000, 2000].forEach(ms=>setTimeout(()=>{
+        if(state.current && state.current.id === song.id && ytPlayer){
+          try{ ytPlayer.unMute(); ytPlayer.setVolume(100); if(ytPlayer.playVideo) ytPlayer.playVideo(); }catch(e){}
+        }
+      }, ms));
+    }
     else { ytPendingId = vid; loadYouTubeAPI(); }
     state.playing = true;
   }
