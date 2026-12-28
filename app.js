@@ -168,9 +168,12 @@ async function idbDelete(id){
     tx.oncomplete = resolve; tx.onerror = ()=>reject(tx.error);
   });
 }
+async function requestPersistentStorage(){
+  try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+}
 async function loadStorageSongs(){
   try{
-    const rows = await idbAll();
+    const rows = (await idbAll()).sort((a,b)=>(a.savedAt||0)-(b.savedAt||0));
     state.storageSongs = rows.map(r=>({
       id:r.id, title:r.title, artist:"From Storage", type:"storage",
       blob:r.blob, art:r.art || null, dur:"", genre:"Offline", group:"Offline",
@@ -232,7 +235,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.2</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.3</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -860,7 +863,7 @@ async function onStorageFiles(files){
       const songs = await unzipAudio(file);
       for(const s of songs){
         const title = s.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
-        try{ await idbPut({id:"s"+Date.now()+"-"+count, title:title, blob:s.blob, art:await extractArtwork(s.blob)}); count++; }catch(e){}
+        try{ await idbPut({id:"s"+Date.now()+"-"+count+"-"+Math.random().toString(36).slice(2,7), title:title, blob:s.blob, art:await extractArtwork(s.blob), savedAt:Date.now()+count}); count++; }catch(e){}
       }
       if(!songs.length) toast("No music found in that zip.");
       continue;
@@ -869,11 +872,12 @@ async function onStorageFiles(files){
       toast(file.name+" is not a music file."); continue;
     }
     const title = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g," ");
-    const rec = {id:"s"+Date.now()+"-"+count, title:title, blob:file, art:await extractArtwork(file)};
+    const rec = {id:"s"+Date.now()+"-"+count+"-"+Math.random().toString(36).slice(2,7), title:title, blob:file, art:await extractArtwork(file), savedAt:Date.now()+count};
     try{ await idbPut(rec); count++; }catch(e){}
   }
+  await requestPersistentStorage();
   await loadStorageSongs(); renderAll();
-  toast(count ? count+" offline song"+(count>1?"s":"")+" saved" : "Could not save those files.");
+  toast(count ? count+" song"+(count>1?"s":"")+" saved ✓ stays offline" : "Could not save those files.");
 }
 function onPhotoFile(file){
   const img = new Image();
@@ -998,7 +1002,7 @@ window.addEventListener("offline", updateOnline);
 $$("#tabBar .tab-icon").forEach(el=>{ el.innerHTML = ICONS[el.dataset.icon] || ""; });
 (async function init(){
   await loadStorageSongs();
-  applyTheme();
+  applyTheme(); requestPersistentStorage();
   renderAll();
   showScreen("home");
   updateOnline();
