@@ -232,7 +232,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.1</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.2</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -437,12 +437,13 @@ function renderSettings(){
     + '</div></div>'
     + '<button class="menu-row" data-action="edit-name">✏️ Edit name <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-action="change-photo">🖼️ Change photo <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-action="bass-boost">🔊 Bass Boost '+(bassOn?"ON ✓":"OFF")+' <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="audio">🎧 Audio Quality <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-action="install-app">📲 Install App <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="storage">📁 From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="add">🔗 Add by Link <span class="chev">&rsaquo;</span></button>'
     + '</div>'
-    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.1 · Your songs and photo stay on this phone.</p>';
+    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.2 · Your songs and photo stay on this phone.</p>';
 }
 
 function renderAll(){
@@ -459,6 +460,24 @@ function showScreen(name){
 
 /* ---------- Playback ---------- */
 const audioEl = $("#audioEl");
+let bassOn = load("yv_bass", false), bassCtx = null, bassFilter = null, bassGain = null;
+function applyBass(){
+  try{
+    if(!bassCtx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      bassCtx = new AC();
+      const src = bassCtx.createMediaElementSource(audioEl);
+      bassFilter = bassCtx.createBiquadFilter();
+      bassFilter.type = "lowshelf"; bassFilter.frequency.value = 200;
+      bassGain = bassCtx.createGain();
+      src.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(bassCtx.destination);
+    }
+    if(bassCtx.state === "suspended") bassCtx.resume();
+    bassFilter.gain.value = bassOn ? 12 : 0;
+    bassGain.gain.value = bassOn ? 1.25 : 1;
+  }catch(e){}
+}
 let ytPlayer = null, ytReady = false, ytPendingId = null, progressTimer = null, ytWatchdog = null, wakeLock = null;
 let synthCtx = null, synthTimer = null, synthStep = 0, synthElapsed = 0, synthLastTick = 0;
 function loadYouTubeAPI(){
@@ -718,7 +737,7 @@ function onEnded(){
 audioEl.addEventListener("ended", onEnded);
 audioEl.addEventListener("error", ()=>{ if(state.current && state.current.type !== "synth") toast("This file could not play. Try another file."); });
 audioEl.addEventListener("loadedmetadata", ()=>{ if(state.playerOpen) renderPlayer(); });
-audioEl.addEventListener("play", ()=>{ state.playing = true; syncPlayUI(); });
+audioEl.addEventListener("play", ()=>{ state.playing = true; if(bassOn) applyBass(); syncPlayUI(); });
 audioEl.addEventListener("pause", ()=>{ if(state.current && ["storage","mp3"].includes(state.current.type)){ state.playing = false; syncPlayUI(); } });
 function currentTimes(){
   const song = state.current;
@@ -1009,6 +1028,7 @@ document.addEventListener("click", (ev)=>{
       else if(/iphone|ipad/i.test(navigator.userAgent)) alert("iPhone: tap Share, then Add to Home Screen.");
       else alert("Android: tap browser menu (⋮), then Install app / Add to Home screen.");
     }
+    else if(a === "bass-boost"){ bassOn = !bassOn; save("yv_bass", bassOn); applyBass(); toast(bassOn ? "Bass Boost ON 🔊" : "Bass Boost OFF"); renderSettings(); }
     else if(a === "edit-name"){
       const name = prompt("Your name", profileName());
       if(name && name.trim()){ save("yv_name", name.trim().slice(0,30)); renderAll(); toast("Name saved ✓"); }
