@@ -20,7 +20,29 @@ const CATALOG = [
   {id:"e5", title:"Ayzoh", artist:"Aster Aweke", yt:"eYj4EnXAvKA", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:175},
   {id:"e6", title:"Yelomi", artist:"Rophnan", yt:"fOzydZtWsaQ", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:85},
   {id:"e7", title:"Ke Ehud Eske Ehud", artist:"Gossaye Tesfaye", yt:"YxjKorZWThQ", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:120},
-  {id:"e8", title:"Selam Yisten", artist:"Gossaye Tesfaye", yt:"IysI1cj4tF0", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:250}
+  {id:"e8", title:"Selam Yisten", artist:"Gossaye Tesfaye", yt:"IysI1cj4tF0", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:250},
+  {id:"c13", title:"Perfect", artist:"Ed Sheeran", yt:"2Vv-BfVoq4g", dur:"4:40", genre:"Pop", group:"International", hue:200},
+  {id:"c14", title:"Stay", artist:"The Kid LAROI & Justin Bieber", yt:"kTJczUoc26U", dur:"2:38", genre:"Pop", group:"International", hue:280},
+  {id:"c15", title:"As It Was", artist:"Harry Styles", yt:"H5v3kku4y6Q", dur:"2:47", genre:"Pop", group:"International", hue:45},
+  {id:"c16", title:"Flowers", artist:"Miley Cyrus", yt:"G7KNmW9a75Y", dur:"3:22", genre:"Pop", group:"International", hue:330},
+  {id:"c17", title:"Calm Down", artist:"Rema & Selena Gomez", yt:"WcIcVapfqXw", dur:"4:00", genre:"Afrobeats", group:"International", hue:20},
+  {id:"c18", title:"Starboy", artist:"The Weeknd ft. Daft Punk", yt:"34Na4j8AVgA", dur:"4:34", genre:"R&B", group:"International", hue:0},
+  {id:"c19", title:"Save Your Tears", artist:"The Weeknd", yt:"XXYlFuWEuKI", dur:"4:09", genre:"Pop", group:"International", hue:350},
+  {id:"c20", title:"Peaches", artist:"Justin Bieber ft. Daniel Caesar", yt:"tQ0yjYUFKAE", dur:"3:18", genre:"R&B", group:"International", hue:90},
+  {id:"c21", title:"Anti-Hero", artist:"Taylor Swift", yt:"b1kbLwvqugk", dur:"3:20", genre:"Pop", group:"International", hue:240},
+  {id:"c22", title:"Despacito", artist:"Luis Fonsi ft. Daddy Yankee", yt:"kJQP7kiw5Fk", dur:"4:42", genre:"Latin", group:"International", hue:160},
+  {id:"c23", title:"See You Again", artist:"Wiz Khalifa ft. Charlie Puth", yt:"RgKAFK5djSk", dur:"3:58", genre:"Hip-Hop", group:"International", hue:210},
+  {id:"c24", title:"Counting Stars", artist:"OneRepublic", yt:"hT_nvWreIhg", dur:"4:44", genre:"Pop", group:"International", hue:190},
+  {id:"e9", title:"Ethiopia", artist:"Teddy Afro", yt:"VsrL9Rz-A5A", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:95},
+  {id:"e10", title:"Yasteseryal", artist:"Teddy Afro", yt:"G5JHUat4iBU", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:60},
+  {id:"e11", title:"Qal", artist:"Rophnan", yt:"OfITp-9ILBU", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:260},
+  {id:"e12", title:"Essey", artist:"Rophnan", yt:"2g3Dp1WGAyU", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:150},
+  {id:"e13", title:"Senay", artist:"Rophnan", yt:"TdmjzH9tHPo", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:310},
+  {id:"e14", title:"Merkeb", artist:"Rophnan ft. Julian Marley", yt:"KHxHIWgmQMg", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:130},
+  {id:"e15", title:"Sebebu", artist:"Aster Aweke", yt:"2l5yHfmOvRk", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:35},
+  {id:"e16", title:"Kabu", artist:"Aster Aweke", yt:"w575kDhPBGw", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:275},
+  {id:"e17", title:"Kome Limerkish", artist:"Tilahun Gessesse", yt:"UD0fA2WJdbU", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:50},
+  {id:"e18", title:"Selamtaye Yedres", artist:"Tilahun Gessesse", yt:"6qfFYNwgql0", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:220}
 ];
 const OFFLINE_TRACKS = [
   {id:"o1", title:"Addis Night Drive", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:95, base:220, tempo:92, pattern:[0,-1,3,5,-1,7,5,3,0,-1,3,10,7,5,3,-1]},
@@ -232,7 +254,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.3</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.4</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -443,7 +465,7 @@ function renderSettings(){
     + '<button class="menu-row" data-nav="storage">📁 From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="add">🔗 Add by Link <span class="chev">&rsaquo;</span></button>'
     + '</div>'
-    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.3 · Your songs and photo stay on this phone.</p>';
+    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.4 · Your songs and photo stay on this phone.</p>';
 }
 
 function renderAll(){
