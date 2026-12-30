@@ -260,7 +260,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.5</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.6</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -314,7 +314,11 @@ function renderLibrary(){
   if(state.libChip === "Playlists"){
     const mine = state.playlist.map(songById).filter(Boolean);
     const favs = state.favorites.map(songById).filter(Boolean);
-    body = '<div class="section-head"><h2>My Playlists</h2><span class="see-all">See All &gt;</span></div>'
+    body = '<div class="section-head"><h2>Folders</h2></div>'
+      + '<button class="menu-row folder-row" data-filter="90s">📁 Ethiopian 90s <span class="chev">'+CATALOG.filter(s=>s.genre==="90s").length+' songs &rsaquo;</span></button>'
+      + '<button class="menu-row folder-row" data-filter="Ethiopian">📁 Ethiopian <span class="chev">'+CATALOG.filter(s=>s.group==="Ethiopian").length+' songs &rsaquo;</span></button>'
+      + '<button class="menu-row folder-row" data-filter="International">📁 International <span class="chev">'+CATALOG.filter(s=>s.group==="International").length+' songs &rsaquo;</span></button>'
+      + '<div class="section-head"><h2>My Playlists</h2><span class="see-all">See All &gt;</span></div>'
       + '<div class="playlist-cards">'+playlistCards()+'</div>'
       + '<div class="section-head"><h2>Your Playlist</h2></div>'
       + (mine.length ? rowsHTML(mine) : '<div class="empty">Your playlist is empty.<br>Tap + on any song to add it here.</div>')
@@ -471,7 +475,7 @@ function renderSettings(){
     + '<button class="menu-row" data-nav="storage">📁 From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="add">🔗 Add by Link <span class="chev">&rsaquo;</span></button>'
     + '</div>'
-    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.5 · Your songs and photo stay on this phone.</p>';
+    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.6 · Your songs and photo stay on this phone.</p>';
 }
 
 function renderAll(){
@@ -1029,7 +1033,7 @@ document.addEventListener("click", (ev)=>{
   const chip = ev.target.closest("[data-chip]");
   if(chip){ state.libChip = chip.dataset.chip; renderLibrary(); return; }
   const filter = ev.target.closest("[data-filter]");
-  if(filter){ state.homeFilter = filter.dataset.filter; renderHome(); return; }
+  if(filter){ state.homeFilter = filter.dataset.filter; showScreen("home"); renderHome(); return; }
   const plcard = ev.target.closest("[data-plcard]");
   if(plcard){
     const defs = [
