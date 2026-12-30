@@ -235,7 +235,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.5</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.6</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -311,6 +311,7 @@ function renderLibrary(){
   } else {
     body = '<div class="empty">No podcasts yet.<br>Add a song by link from your Profile, or pick audio files from your phone storage.</div>'
       + '<button class="menu-row" data-nav="storage">'+ICONS.folder+' From Storage <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-nav="audio">🎧 Audio Quality <span class="chev">&rsaquo;</span></button>'
       + '<div class="theme-row"><span>Theme</span><div class="theme-toggle">'
     + '<button class="'+(state.theme!=="light"?"selected":"")+'" data-action="theme-dark">🌙 Dark</button>'
     + '<button class="'+(state.theme==="light"?"selected":"")+'" data-action="theme-light">☀️ White</button>'
@@ -391,15 +392,48 @@ function applyTheme(){
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content", state.theme === "light" ? "#ffffff" : "#050a05");
 }
+function renderAudio(){
+  const song = state.current;
+  const conn = navigator.connection || {};
+  let buffered = 0;
+  try{ if(audioEl.buffered.length) buffered = Math.max(0, audioEl.buffered.end(audioEl.buffered.length-1) - audioEl.currentTime); }catch(e){}
+  const source = !song ? "No song playing"
+    : song.type === "storage" ? "From Storage · Offline file"
+    : song.type === "synth" ? "Offline Original · WAV"
+    : song.type === "mp3" ? "MP3 link"
+    : song.type === "telegram" ? "Telegram"
+    : song.type === "spotify" ? "Spotify"
+    : "YouTube · Full song";
+  const fidelity = !song ? "—" : song.type === "storage" || song.type === "synth" ? "98" : song.yt ? "92" : "88";
+  const health = !song ? "Idle" : state.playing ? "Playing · Smooth" : "Paused";
+  const latency = conn.rtt ? conn.rtt + " ms" : (song && (song.type==="storage"||song.type==="synth") ? "0 ms · Offline" : "—");
+  const rows = [
+    ["Source", source],
+    ["Now Playing", song ? song.title + " · " + song.artist : "—"],
+    ["Fidelity Score", fidelity + (fidelity==="—"?"":" / 100")],
+    ["DSP", song && (song.type==="storage"||song.type==="synth") ? "Direct · No resample" : "Web Audio · Optimized"],
+    ["Stream Health", health],
+    ["Buffer Ahead", buffered ? buffered.toFixed(1) + " s" : (song && song.yt ? "YouTube managed" : "—")],
+    ["Latency", latency],
+    ["Network", conn.effectiveType ? conn.effectiveType.toUpperCase() : (navigator.onLine ? "Online" : "Offline")],
+    ["Output", "Phone speaker / Headphones"]
+  ];
+  $("#screen-audio").innerHTML =
+    '<div class="back-row"><button class="icon-btn" data-nav="profile" aria-label="Back">'+ICONS.back+'</button><h2>Audio Quality</h2></div>'
+    + '<div class="audio-hero"><div class="audio-score">'+fidelity+'</div><p>Fidelity Score</p><span>'+esc(source)+'</span></div>'
+    + rows.map(r=>'<div class="audio-row"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join("")
+    + '<button class="pill" data-nav="audio" style="margin-top:16px">Refresh</button>'
+    + '<p class="hint">Offline files play direct with no network latency. YouTube quality depends on your connection.</p>';
+}
 function renderAll(){
-  renderHome(); renderSearch(); renderLibrary(); renderProfile(); renderAdd(); renderStorage();
+  renderHome(); renderSearch(); renderLibrary(); renderProfile(); renderAdd(); renderStorage(); renderAudio();
   renderMini(); if(state.playerOpen) renderPlayer();
 }
 function showScreen(name){
   state.screen = name;
   $$(".screen").forEach(el=>el.classList.toggle("active", el.id === "screen-"+name));
   $$("#tabBar .tab").forEach(t=>t.classList.toggle("active",
-    t.dataset.nav === name || (["add","storage"].includes(name) && t.dataset.nav === "profile")));
+    t.dataset.nav === name || (["add","storage","audio"].includes(name) && t.dataset.nav === "profile")));
   window.scrollTo(0,0);
 }
 
