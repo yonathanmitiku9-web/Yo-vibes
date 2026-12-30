@@ -232,7 +232,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.0</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.1</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -423,17 +423,37 @@ function renderAudio(){
     + '<div class="audio-hero"><div class="audio-score">'+fidelity+'</div><p>Fidelity Score</p><span>'+esc(source)+'</span></div>'
     + rows.map(r=>'<div class="audio-row"><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>').join("")
     + '<button class="pill" data-nav="audio" style="margin-top:16px">Refresh</button>'
+    + '<button class="menu-row" data-nav="settings">⚙️ Settings <span class="chev">&rsaquo;</span></button>'
     + '<p class="hint">Offline files play direct with no network latency. YouTube quality depends on your connection.</p>';
 }
+
+function renderSettings(){
+  $("#screen-settings").innerHTML =
+    '<div class="back-row"><button class="back-btn" data-nav="profile">&lsaquo;</button><h2>⚙️ Settings</h2></div>'
+    + '<div class="menu-card">'
+    + '<div class="theme-row"><span>Theme</span><div class="theme-toggle">'
+    + '<button class="'+(state.theme==="dark"?"selected":"")+'" data-action="theme-dark">🌙 Dark</button>'
+    + '<button class="'+(state.theme==="light"?"selected":"")+'" data-action="theme-light">☀️ White</button>'
+    + '</div></div>'
+    + '<button class="menu-row" data-action="edit-name">✏️ Edit name <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-action="change-photo">🖼️ Change photo <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-nav="audio">🎧 Audio Quality <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-action="install-app">📲 Install App <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-nav="storage">📁 From Storage <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-nav="add">🔗 Add by Link <span class="chev">&rsaquo;</span></button>'
+    + '</div>'
+    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.1 · Your songs and photo stay on this phone.</p>';
+}
+
 function renderAll(){
-  renderHome(); renderSearch(); renderLibrary(); renderProfile(); renderAdd(); renderStorage(); renderAudio();
+  renderHome(); renderSearch(); renderLibrary(); renderProfile(); renderAdd(); renderStorage(); renderAudio(); renderSettings();
   renderMini(); if(state.playerOpen) renderPlayer();
 }
 function showScreen(name){
   state.screen = name;
   $$(".screen").forEach(el=>el.classList.toggle("active", el.id === "screen-"+name));
   $$("#tabBar .tab").forEach(t=>t.classList.toggle("active",
-    t.dataset.nav === name || (["add","storage","audio"].includes(name) && t.dataset.nav === "profile")));
+    t.dataset.nav === name || (["add","storage","audio","settings"].includes(name) && t.dataset.nav === "profile")));
   window.scrollTo(0,0);
 }
 
