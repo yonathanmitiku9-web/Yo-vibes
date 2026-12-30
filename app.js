@@ -42,7 +42,13 @@ const CATALOG = [
   {id:"e15", title:"Sebebu", artist:"Aster Aweke", yt:"2l5yHfmOvRk", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:35},
   {id:"e16", title:"Kabu", artist:"Aster Aweke", yt:"w575kDhPBGw", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:275},
   {id:"e17", title:"Kome Limerkish", artist:"Tilahun Gessesse", yt:"UD0fA2WJdbU", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:50},
-  {id:"e18", title:"Selamtaye Yedres", artist:"Tilahun Gessesse", yt:"6qfFYNwgql0", dur:"", genre:"Ethiopian", group:"Ethiopian", hue:220}
+  {id:"e18", title:"Selamtaye Yedres", artist:"Tilahun Gessesse", yt:"6qfFYNwgql0", dur:"", genre:"90s", group:"Ethiopian", hue:220},
+  {id:"e19", title:"Ere Mela Mela", artist:"Mahmoud Ahmed", yt:"6UbITQT4ZFE", dur:"", genre:"90s", group:"Ethiopian", hue:40},
+  {id:"e20", title:"Tezeta", artist:"Mahmoud Ahmed", yt:"AfYo9g7m1vI", dur:"", genre:"90s", group:"Ethiopian", hue:280},
+  {id:"e21", title:"Metche New", artist:"Mahmoud Ahmed", yt:"LuZUOmS5nzA", dur:"", genre:"90s", group:"Ethiopian", hue:120},
+  {id:"e22", title:"Yegelle Tezeta", artist:"Mulatu Astatke", yt:"htiGwwjA4hY", dur:"", genre:"90s", group:"Ethiopian", hue:200},
+  {id:"e23", title:"Sebebu (90s)", artist:"Aster Aweke", yt:"2l5yHfmOvRk", dur:"", genre:"90s", group:"Ethiopian", hue:330},
+  {id:"e24", title:"Kabu (90s)", artist:"Aster Aweke", yt:"w575kDhPBGw", dur:"", genre:"90s", group:"Ethiopian", hue:90}
 ];
 const OFFLINE_TRACKS = [
   {id:"o1", title:"Addis Night Drive", artist:"Yo Vibes Originals", type:"synth", dur:"3:00", genre:"Offline", group:"Offline", hue:95, base:220, tempo:92, pattern:[0,-1,3,5,-1,7,5,3,0,-1,3,10,7,5,3,-1]},
@@ -247,14 +253,14 @@ function renderHome(){
     ["chart","Top Charts","All"],["mood","Mood","Soul"],
     ["note","Genres","Pop"],["spark","New Releases","Ethiopian"]
   ];
-  const chips = ["All","Ethiopian","International","Pop"];
+  const chips = ["All","Ethiopian","90s","International","Pop"];
   $("#screen-home").innerHTML =
     '<div class="n-top"><span class="n-brand">YO VIBES</span><span class="spacer"></span>'
     + '<button class="icon-btn" data-nav="search" aria-label="Search">'+ICONS.search+'</button>'
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.4</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.5</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -465,7 +471,7 @@ function renderSettings(){
     + '<button class="menu-row" data-nav="storage">📁 From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="add">🔗 Add by Link <span class="chev">&rsaquo;</span></button>'
     + '</div>'
-    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.4 · Your songs and photo stay on this phone.</p>';
+    + '<p class="hint">Yo Vibes · by Yonatan<br>Version v5.5 · Your songs and photo stay on this phone.</p>';
 }
 
 function renderAll(){
