@@ -201,6 +201,7 @@ function songRow(song, opts){
     + '<div class="song-artist">'+esc(song.artist)+'</div>'
     + (song.dur ? '<div class="song-dur">'+esc(song.dur)+'</div>' : "")
     + ((song.type === "storage" || song.type === "synth") ? '<div class="song-dur" style="color:#8dff2e">Offline ✓</div>' : "")
+    + (isCurrent ? '<div class="now-mark">▶ NOW PLAYING</div>' : "")
     + '</div>'
     + (opts.remove
         ? '<button class="row-btn" data-remove="'+esc(song.id)+'" aria-label="Remove">'+ICONS.trash+'</button>'
@@ -231,7 +232,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.9</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v5.0</span></div>'
     + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
@@ -594,7 +595,11 @@ function playSong(song, queue){
   state.current = song; state.stopped = false;
   if(queue && queue.length){ state.queue = queue.slice(); state.queueIndex = state.queue.findIndex(s=>s.id===song.id); }
   else if(!state.queue.length || !state.queue.some(s=>s.id===song.id)){
-    state.queue = allSongs(); state.queueIndex = state.queue.findIndex(s=>s.id===song.id);
+    state.queue = song.type === "storage" ? state.storageSongs.slice()
+      : song.type === "synth" ? OFFLINE_TRACKS.slice()
+      : CATALOG.slice();
+    if(!state.queue.length) state.queue = [song];
+    state.queueIndex = state.queue.findIndex(s=>s.id===song.id);
   } else {
     state.queueIndex = state.queue.findIndex(s=>s.id===song.id);
   }
