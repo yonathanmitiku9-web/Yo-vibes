@@ -235,7 +235,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.6</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.7</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -360,6 +360,7 @@ function renderProfile(){
     + '</div></div>'
     + '<button class="menu-row" data-nav="add">'+ICONS.link+' Add by Link <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="storage">'+ICONS.folder+' From Storage <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-nav="audio">🎧 Audio Quality <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="library">'+ICONS.library+' Your Library <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="search">'+ICONS.search+' Search <span class="chev">&rsaquo;</span></button>'
     + '<p class="hint">Your photo, playlist, favorites and From Storage songs are saved on this phone only.</p>';
