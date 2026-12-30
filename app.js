@@ -231,7 +231,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.2</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.3</span></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
     + rowsHTML(OFFLINE_TRACKS)
@@ -335,11 +335,10 @@ function profileName(){ return load("yv_name", "Yonatan") || "Yonatan"; }
 function renderProfile(){
   const photo = load("yv_photo", null);
   $("#screen-profile").innerHTML =
-    '<div class="back-row"><button class="icon-btn" data-nav="home" aria-label="Back to Home">'+ICONS.back+'</button><h2>Profile</h2></div>'
+    '<div class="back-row"><button class="icon-btn" data-nav="home" aria-label="Back to Home">'+ICONS.back+'</button><h2>Profile</h2><span class="spacer"></span><span class="profile-brand">Yo Vibes<br><small>by Yonatan</small></span></div>'
     + '<div class="profile-head"><button class="profile-avatar-wrap" data-action="change-photo" aria-label="Change photo">'
     + '<span class="profile-avatar">' + (photo ? '<img src="'+photo+'" alt="Yonatan">' : "Y") + '</span>'
     + '<span class="camera-badge">'+ICONS.camera+'</span></button>'
-    + '<p>Yo Vibes · by Yonatan</p>'
     + '<button class="pill ghost" data-action="edit-name" style="margin-top:10px">✏️ Edit name</button>'
     + '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
     + '<button class="pill" data-action="change-photo">Change photo</button>'
