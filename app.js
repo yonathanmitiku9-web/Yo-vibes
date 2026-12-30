@@ -231,7 +231,7 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.3</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.4</span></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
     + rowsHTML(OFFLINE_TRACKS)
@@ -306,6 +306,7 @@ function renderLibrary(){
     body = '<div class="empty">No podcasts yet.<br>Add a song by link from your Profile, or pick audio files from your phone storage.</div>'
       + '<button class="menu-row" data-nav="storage">'+ICONS.folder+' From Storage <span class="chev">&rsaquo;</span></button>'
     + '<button class="menu-row" data-nav="audio">🎧 Audio Quality <span class="chev">&rsaquo;</span></button>'
+    + '<button class="menu-row" data-action="install-app">📲 Install App <span class="chev">&rsaquo;</span></button>'
       + '<div class="theme-row"><span>Theme</span><div class="theme-toggle">'
     + '<button class="'+(state.theme!=="light"?"selected":"")+'" data-action="theme-dark">🌙 Dark</button>'
     + '<button class="'+(state.theme==="light"?"selected":"")+'" data-action="theme-light">☀️ White</button>'
@@ -976,6 +977,11 @@ document.addEventListener("click", (ev)=>{
     if(a === "explore"){ playSong(CATALOG[0], CATALOG); openPlayer(); }
     else if(a === "toggle") togglePlay();
     else if(a === "stop") stopPlayback();
+    else if(a === "install-app"){
+      if(window.__installPrompt){ window.__installPrompt.prompt(); }
+      else if(/iphone|ipad/i.test(navigator.userAgent)) alert("iPhone: tap Share, then Add to Home Screen.");
+      else alert("Android: tap browser menu (⋮), then Install app / Add to Home screen.");
+    }
     else if(a === "edit-name"){
       const name = prompt("Your name", profileName());
       if(name && name.trim()){ save("yv_name", name.trim().slice(0,30)); renderAll(); toast("Name saved ✓"); }
@@ -1052,3 +1058,6 @@ $$("#tabBar .tab-icon").forEach(el=>{ el.innerHTML = ICONS[el.dataset.icon] || "
     navigator.serviceWorker.register("sw.js").catch(()=>{});
   }
 })();
+
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); window.__installPrompt=e; });
+window.addEventListener("appinstalled", ()=>{ window.__installPrompt=null; toast("Yo Vibes installed ✓"); });
