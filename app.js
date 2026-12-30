@@ -235,7 +235,7 @@ function renderHome(){
     + '<h1>Discover<br><span class="lime">New Music</span></h1>'
     + '<p>Find your next favorite track</p>'
     + '<button class="pill" data-action="explore">'+ICONS.play+' Explore Now</button>'
-    + '<div><span class="version-pill">GitHub Pages · v3.7</span></div></div>'
+    + '<div><span class="version-pill">GitHub Pages · v3.8</span></div></div>'
     + '<div class="tiles">' + tiles.map(t =>
         '<button class="tile'+(state.homeFilter===t[2]?" selected":"")+'" data-filter="'+t[2]+'">'+ICONS[t[0]]+t[1]+'</button>'
       ).join("") + '</div>'
@@ -337,6 +337,7 @@ function renderLibrary(){
         + '<div class="song-artist">'+allSongs().filter(x=>x.artist===s.artist).length+' songs</div></div>'
         + '<span class="chev">&rsaquo;</span></button>').join("");
 }
+function profileName(){ return load("yv_name", "Yonatan") || "Yonatan"; }
 function renderProfile(){
   const photo = load("yv_photo", null);
   $("#screen-profile").innerHTML =
@@ -344,7 +345,8 @@ function renderProfile(){
     + '<div class="profile-head"><button class="profile-avatar-wrap" data-action="change-photo" aria-label="Change photo">'
     + '<span class="profile-avatar">' + (photo ? '<img src="'+photo+'" alt="Yonatan">' : "Y") + '</span>'
     + '<span class="camera-badge">'+ICONS.camera+'</span></button>'
-    + '<h2>Yonatan</h2><p>Yo Vibes</p>'
+    + '<h2>'+esc(profileName())+'</h2><p>Yo Vibes · by Yonatan</p>'
+    + '<button class="pill ghost" data-action="edit-name" style="margin-top:10px">✏️ Edit name</button>'
     + '<div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
     + '<button class="pill" data-action="change-photo">Change photo</button>'
     + (photo ? '<button class="pill ghost" data-action="remove-photo">Remove photo</button>' : "")
@@ -981,6 +983,10 @@ document.addEventListener("click", (ev)=>{
     if(a === "explore"){ playSong(CATALOG[0], CATALOG); openPlayer(); }
     else if(a === "toggle") togglePlay();
     else if(a === "stop") stopPlayback();
+    else if(a === "edit-name"){
+      const name = prompt("Your name", profileName());
+      if(name && name.trim()){ save("yv_name", name.trim().slice(0,30)); renderAll(); toast("Name saved ✓"); }
+    }
     else if(a === "theme-dark" || a === "theme-light"){
       state.theme = a === "theme-light" ? "light" : "dark";
       save("yv_theme", state.theme); applyTheme(); renderAll();
