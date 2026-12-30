@@ -297,3 +297,5 @@ body.is-playing .mini-player{box-shadow:0 0 22px rgba(200,245,66,.35)}
 .song-row:has(.now-mark){border-color:var(--lime);box-shadow:0 0 14px rgba(200,245,66,.25)}
 
 .folder-row{font-weight:700}
+
+.folder-cover{width:52px;height:52px;border-radius:12px;object-fit:cover;vertical-align:middle;margin-right:10px}
