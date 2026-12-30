@@ -280,3 +280,15 @@ body.light input{background:#f2f6ee;color:#101a05}
 
 *{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
 input,textarea{ -webkit-user-select:text; user-select:text; }
+
+.vibe-bars{position:absolute;left:20px;bottom:64px;display:flex;gap:4px;align-items:flex-end;height:34px;opacity:.25}
+.vibe-bars i{width:5px;height:8px;border-radius:3px;background:var(--lime)}
+body.is-playing .vibe-bars{opacity:1}
+body.is-playing .vibe-bars i{animation:vibeBounce .7s ease-in-out infinite alternate}
+.vibe-bars i:nth-child(2){animation-delay:.12s}.vibe-bars i:nth-child(3){animation-delay:.24s}
+.vibe-bars i:nth-child(4){animation-delay:.06s}.vibe-bars i:nth-child(5){animation-delay:.3s}
+.vibe-bars i:nth-child(6){animation-delay:.18s}.vibe-bars i:nth-child(7){animation-delay:.36s}
+.vibe-bars i:nth-child(8){animation-delay:.09s}.vibe-bars i:nth-child(9){animation-delay:.27s}
+@keyframes vibeBounce{from{height:7px}to{height:32px}}
+body.is-playing .n-hero{box-shadow:0 0 34px rgba(200,245,66,.35);border-color:rgba(200,245,66,.65)}
+body.is-playing .mini-player{box-shadow:0 0 22px rgba(200,245,66,.35)}

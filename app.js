@@ -231,7 +231,8 @@ function renderHome(){
     + '<button data-nav="profile" aria-label="Profile">'+avatarHTML(36)+'</button></div>'
     + '<h1 class="n-title">Good<br>Music Today<span class="n-dot">.</span></h1>'
     + '<div class="n-chips">' + chips.map(c=>'<button class="n-chip'+(state.homeFilter===c?" on":"")+'" data-filter="'+c+'">'+c+'</button>').join("") + '</div>'
-    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.8</span></div>'
+    + '<div class="n-hero"><div><h2>Feel<br>the Music<span class="n-dot">.</span></h2><p>Music for a<br>better you</p><span class="version-pill">GitHub Pages · v4.9</span></div>'
+    + '<div class="vibe-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
     + '<button class="n-play" data-action="explore" aria-label="Play">'+ICONS.play+'</button></div>'
     + '<div class="section-head"><h2>Offline Originals</h2></div>'
     + rowsHTML(OFFLINE_TRACKS)
@@ -716,8 +717,8 @@ function startProgress(){
     if(d) d.textContent = fmt(t.dur);
   }, 500);
 }
-function syncPlayUI(){ renderMini(); if(state.playerOpen) renderPlayer(); renderHome(); renderLibrary(); }
-function renderMini(){
+function syncPlayUI(){ document.body.classList.toggle('is-playing', !!state.playing); renderMini(); if(state.playerOpen) renderPlayer(); renderHome(); renderLibrary(); }
+function renderMini(){ document.body.classList.toggle('is-playing', !!state.playing);
   const mini = $("#miniPlayer");
   if(!state.current || state.playerOpen || state.stopped){ mini.hidden = true; return; }
   mini.hidden = false;
